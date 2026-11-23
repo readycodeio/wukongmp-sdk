@@ -21,8 +21,6 @@ using ReadyM.Api.Mapping;
 using ReadyM.Api.Mapping.Data;
 using ReadyM.Api.Mapping.Events;
 using ReadyM.Api.Mapping.Policies.Data;
-using ReadyM.Api.Mapping.Policies.Event;
-using ReadyM.Api.Mapping.Policies.Event.Common;
 using ReadyM.Api.Multiplayer.Client;
 using ReadyM.Api.Multiplayer.ECS.Archetypes;
 using ReadyM.Api.Multiplayer.ECS.Jobs;
@@ -50,7 +48,6 @@ using WukongMp.Api.ECS.Archetypes;
 using WukongMp.Api.FreeCamera;
 using WukongMp.Api.Input;
 using WukongMp.Api.Mapping;
-using WukongMp.Api.Mapping.Policies.Event;
 using WukongMp.Api.Serialization;
 using WukongMp.Api.State;
 using WukongMp.Api.Tests;
@@ -245,11 +242,6 @@ internal sealed class DI : IDependencyContainer
         Container.Register<DataSideChannel>();
 
         Container.Register<IMappingDataPolicyFactory, OwnershipDataPolicyFactory>();
-        Container.Register<IMappingEventPolicyFactory, OwnershipEventPolicyFactory>();
-        Container.Register<IMappingEventPolicyFactory, MasterClientEventPolicyFactory>();
-        Container.Register<IMappingEventPolicyFactory, RunOnMasterClientOnlyEventPolicyFactory>();
-        Container.Register<IMappingEventPolicyFactory, SpawnSummonEventEventPolicyFactory>();
-        Container.Register<IMappingEventPolicyFactory, AlwaysPropagatesEventPolicyFactory>();
 
         Container.RegisterMany<MappingPolicyDirectory>(serviceTypeCondition: type => type.IsInterface, nonPublicServiceTypes: true);
         Container.RegisterInitializer<IMappingPolicyDirectory>((iface, s) =>
@@ -267,12 +259,13 @@ internal sealed class DI : IDependencyContainer
             {
                 mapping.RegisterDefaultData(factory);
             }
-
-            foreach (var factory in s.ResolveMany<IMappingEventPolicyFactory>())
-            {
-                mapping.RegisterDefaultEvent(factory);
-            }
         });
+
+        Container.Register<IAllTypeRegistration, GameEventRegistration>();
+        Container.Register<IAllTypeRegistry, AllTypeRegistry>();
+        Container.Register<IGameEventContextSource, ResolverGameEventContextSource>();
+        Container.RegisterDelegate<IAllTypeRegistry, IGameEventContextSource, GameEventContextRegistry>(
+            (types, source) => new GameEventContextRegistry(types, source));
 
         Container.Register<IMappedEventManager, MappedEventManager>();
         Container.Register<WukongMappingPolicyDirectory>();
