@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using LiteNetLib.Utils;
+using ReadyM.Api.Multiplayer.Serialization;
 using ReadyM.Api.Serialization;
 
 namespace ReadyM.Wukong.Common.ECS.Values;
@@ -11,7 +12,7 @@ namespace ReadyM.Wukong.Common.ECS.Values;
 /// <summary>
 /// Player character's equipment.
 /// </summary>
-public unsafe struct EquipmentState : INetSerializable, IDeltaEquatable<EquipmentState>, IEquatable<EquipmentState>
+public unsafe struct EquipmentState : INetworkSerializable, IDeltaEquatable<EquipmentState>, IEquatable<EquipmentState>
 {
     private const int Slots = 8;
 
@@ -72,7 +73,7 @@ public unsafe struct EquipmentState : INetSerializable, IDeltaEquatable<Equipmen
         return list;
     }
 
-    public void Serialize(NetDataWriter writer)
+    public void WriteNetwork(NetDataWriter writer, in NetworkSerializationContext context)
     {
         for (var i = 0; i < Slots; i++)
         {
@@ -81,7 +82,7 @@ public unsafe struct EquipmentState : INetSerializable, IDeltaEquatable<Equipmen
         }
     }
 
-    public void Deserialize(NetDataReader reader)
+    public void ReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
     {
         for (var i = 0; i < Slots; i++)
         {
