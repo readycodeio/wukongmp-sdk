@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using LiteNetLib.Utils;
+using ReadyM.Api.Multiplayer.Serialization;
 using ReadyM.Api.Serialization;
 
 namespace ReadyM.Wukong.Common.ECS.Values;
@@ -9,7 +10,7 @@ namespace ReadyM.Wukong.Common.ECS.Values;
 /// <summary>
 /// Entity attributes. Keys correspond to the EBGUAttrFloat enum in the game.
 /// </summary>
-public struct AttributesState() : INetSerializable, IDeltaEquatable<AttributesState>
+public struct AttributesState() : INetworkSerializable, IDeltaEquatable<AttributesState>
 {
     private ReadOnlyDictionary<byte, float>? _data = null;
 
@@ -18,7 +19,7 @@ public struct AttributesState() : INetSerializable, IDeltaEquatable<AttributesSt
         _data = new ReadOnlyDictionary<byte, float>(data ?? []);
     }
 
-    public void Serialize(NetDataWriter writer)
+    public void WriteNetwork(NetDataWriter writer, in NetworkSerializationContext context)
     {
         if (_data is null)
         {
@@ -34,7 +35,7 @@ public struct AttributesState() : INetSerializable, IDeltaEquatable<AttributesSt
         }
     }
 
-    public void Deserialize(NetDataReader reader)
+    public void ReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
     {
         var count = reader.GetByte();
         if (count == 0)
