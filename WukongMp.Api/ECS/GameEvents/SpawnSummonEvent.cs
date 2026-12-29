@@ -91,7 +91,7 @@ internal readonly struct SpawnSummonEvent(Entity? summoner, string summonGuid, s
 
     public bool Equals(SpawnSummonEvent other)
     {
-        if (!(Summoner != other.Summoner ||
+        if (Summoner != other.Summoner ||
             SummonGuid != other.SummonGuid ||
             SummonClassPath != other.SummonClassPath ||
             Location != other.Location ||
@@ -114,12 +114,12 @@ internal readonly struct SpawnSummonEvent(Entity? summoner, string summonGuid, s
             // ReSharper disable once CompareOfFloatsByEqualityOperator
             DelaySummonTime != other.DelaySummonTime ||
             IsSummonerAsMaster != other.IsSummonerAsMaster ||
-            EquipmentState.Equals(other.EquipmentState) ||
+            !EquipmentState.Equals(other.EquipmentState) ||
             // ReSharper disable once CompareOfFloatsByEqualityOperator
             InitSpeed != other.InitSpeed ||
             BornEffectPath != other.BornEffectPath ||
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            DestroyDelayTime != other.DestroyDelayTime))
+            DestroyDelayTime != other.DestroyDelayTime)
         {
             return false;
         }
