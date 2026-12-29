@@ -35,25 +35,32 @@ public struct AttributesState() : INetworkSerializable, IDeltaEquatable<Attribut
         }
     }
 
-    public void ReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
+    public bool TryReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
     {
-        var count = reader.GetByte();
+        if (!reader.TryGetByte(out var count))
+            return false;
+
         if (count == 0)
         {
             _data = null;
-            return;
+            return true;
         }
 
         var data = new Dictionary<byte, float>(count);
 
-        for (var i = 0; i < count; i++)
+        var ok = true;
+        for (var i = 0; ok && i < count; i++)
         {
-            var key = reader.GetByte();
-            var value = reader.GetFloat();
-            data.Add(key, value);
+            ok &= reader.TryGetByte(out var key);
+            ok &= reader.TryGetFloat(out var value);
+            data[key] = value;
         }
 
+        if (!ok)
+            return false;
+
         _data = new ReadOnlyDictionary<byte, float>(data);
+        return true;
     }
 
     public bool DeltaEquals(AttributesState other, float delta)

@@ -82,13 +82,20 @@ public unsafe struct EquipmentState : INetworkSerializable, IDeltaEquatable<Equi
         }
     }
 
-    public void ReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
+    public bool TryReadNetwork(NetDataReader reader, in NetworkSerializationContext context)
     {
+        var ok = true;
+        var items = stackalloc int[Slots];
         for (var i = 0; i < Slots; i++)
-        {
-            var item = reader.GetInt();
-            _equipments[i] = item;
-        }
+            ok &= reader.TryGetInt(out items[i]);
+
+        if (!ok)
+            return false;
+
+        for (var i = 0; i < Slots; i++)
+            _equipments[i] = items[i];
+
+        return true;
     }
 
     public static void TextSerialize(Utf8JsonWriter writer, EquipmentState obj, JsonSerializerOptions options)
